@@ -70,6 +70,21 @@ function releaseSlug(fileName: string, source: string): string {
   return `${year}/${month}/${day}/${text}`;
 }
 
+const KO_RELEASES_DIR = path.join(__dirname, 'i18n', 'ko', 'docusaurus-plugin-content-blog-releases');
+
+/**
+ * Slugs of the release notes in one folder, as the releases blog gives them. The download
+ * page reads each locale's list (customFields.releaseNoteSlugs) so that "What's new" links
+ * only to a note this build has.
+ */
+function releaseNoteSlugsIn(dir: string): string[] {
+  return fs
+    .readdirSync(dir)
+    .filter((file) => /\.mdx?$/.test(file))
+    .sort()
+    .map((file) => releaseSlug(file, fs.readFileSync(path.join(dir, file), 'utf8')));
+}
+
 const releaseRedirects = (() => {
   const byFrom = new Map<string, {from: string; to: string}>();
   const files = fs
@@ -122,6 +137,14 @@ const config: Config = {
 
   url: 'https://www.crewx.dev',
   baseUrl: '/',
+
+  // Read by the download page through useDocusaurusContext(). See releaseNoteSlugsIn().
+  customFields: {
+    releaseNoteSlugs: {
+      en: releaseNoteSlugsIn(RELEASES_DIR),
+      ko: releaseNoteSlugsIn(KO_RELEASES_DIR),
+    },
+  },
 
   organizationName: 'sowonlabs',
   projectName: 'crewx-site',

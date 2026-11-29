@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import manifest from '@site/data/download-manifest.json';
 import {TopNav, LandingFooter} from '@site/src/components/Landing/TopNav';
 import '@site/src/css/landing-v03.css';
@@ -129,6 +130,30 @@ const STRINGS: Record<Locale, Record<string, string>> = {
   },
 };
 
+/**
+ * Release note slugs of one locale, from customFields.releaseNoteSlugs in docusaurus.config.ts
+ * (built from the releases folders). A missing list is a config error, so the build fails
+ * instead of quietly linking every version to the list.
+ */
+function releaseNoteSlugsFor(customFields: Record<string, unknown> | undefined, locale: string): readonly string[] {
+  const slugsByLocale = customFields?.releaseNoteSlugs as Partial<Record<string, readonly string[]>> | undefined;
+  const slugs = slugsByLocale?.[locale];
+  if (!slugs) {
+    throw new Error(`docusaurus.config.ts customFields.releaseNoteSlugs has no list for locale "${locale}"`);
+  }
+  return slugs;
+}
+
+/**
+ * "What's new" target for a stable version: the site's own release note when this build
+ * has one, otherwise the release notes list. Never the GitHub release page.
+ * The path has no locale prefix: Link adds /ko from the build's baseUrl.
+ */
+function whatsNewPath(noteSlugs: readonly string[], version: string): string {
+  const slug = `crewx-${version}-release`;
+  return noteSlugs.includes(slug) ? `/releases/${slug}` : '/releases';
+}
+
 function CopyCommand({label, copiedLabel}: {label: string; copiedLabel: string}): React.ReactElement {
   const [copied, setCopied] = useState(false);
   const onCopy = async () => {
@@ -159,10 +184,11 @@ function CopyCommand({label, copiedLabel}: {label: string; copiedLabel: string})
 }
 
 export default function DownloadPage({locale}: {locale: Locale}): React.ReactElement {
+  const {i18n, siteConfig} = useDocusaurusContext();
   const t = STRINGS[locale];
   const m = manifest as Manifest;
   const primary = m.stable;
-  const changelogHref = primary?.htmlUrl ?? RELEASES_URL;
+  const noteSlugs = releaseNoteSlugsFor(siteConfig.customFields, i18n.currentLocale);
   const [platform, setPlatform] = useState<Platform>('other');
 
   useEffect(() => {
@@ -222,15 +248,15 @@ export default function DownloadPage({locale}: {locale: Locale}): React.ReactEle
                       {t.versionLabel} {primary.version}
                     </span>
                     <span>{formatSize(primary.windows.sizeBytes)}</span>
-                    <a href={changelogHref} target="_blank" rel="noopener noreferrer">
+                    <Link to={whatsNewPath(noteSlugs, primary.version)}>
                       {t.changelogLink}
-                    </a>
+                    </Link>
                   </div>
                 </>
               ) : (
                 <div className="dl-note">
                   <b>{t.notReadyTitle}</b>{' '}
-                  <a href={changelogHref} target="_blank" rel="noopener noreferrer">
+                  <a href={RELEASES_URL} target="_blank" rel="noopener noreferrer">
                     {t.notReadyBody}
                   </a>
                 </div>
