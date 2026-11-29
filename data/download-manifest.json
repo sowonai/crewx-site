@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-11-29T09:19:46.522Z",
+  "generatedAt": "2026-11-29T12:28:56.242Z",
   "repo": "sowonlabs/crewx",
   "stable": null,
   "preview": {
-    "tag": "v0.9.0-rc.267",
-    "version": "0.9.0-rc.267",
-    "name": "CrewX Desktop 0.9.0-rc.267 — Windows preview",
+    "tag": "v0.9.0-rc.268",
+    "version": "0.9.0-rc.268",
+    "name": "CrewX Desktop 0.9.0-rc.268 — Windows preview",
     "prerelease": true,
-    "publishedAt": "2026-11-29T09:18:57Z",
-    "htmlUrl": "https://github.com/sowonlabs/crewx/releases/tag/v0.9.0-rc.267",
+    "publishedAt": "2026-11-29T12:27:34Z",
+    "htmlUrl": "https://github.com/sowonlabs/crewx/releases/tag/v0.9.0-rc.268",
     "windows": {
       "assetName": "CrewX-Setup-rc-x64.exe",
-      "url": "https://github.com/sowonlabs/crewx/releases/download/v0.9.0-rc.265/CrewX-Setup-rc-x64.exe",
-      "sizeBytes": 205668290,
-      "releaseTag": "v0.9.0-rc.265",
-      "shellVersion": "0.9.0-rc.10"
+      "url": "https://github.com/sowonlabs/crewx/releases/download/v0.9.0-rc.268/CrewX-Setup-rc-x64.exe",
+      "sizeBytes": 205667156,
+      "releaseTag": "v0.9.0-rc.268",
+      "shellVersion": "0.9.0-rc.11"
     }
   }
 }
