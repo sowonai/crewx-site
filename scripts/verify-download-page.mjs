@@ -58,10 +58,13 @@ test('the changelog link uses the verified release htmlUrl instead of a hardcode
   assert.match(component, /href=\{changelogHref\}/);
 });
 
-test('a separate preview download link is offered when both stable and preview are available', () => {
+test('the download page shows the stable release only and never the preview (RC)', () => {
   const component = read('src/components/DownloadPage/index.tsx');
-  assert.match(component, /m\.stable\s*&&\s*m\.preview/);
-  assert.match(component, /m\.preview\.windows\.url/);
+  assert.match(component, /const primary = m\.stable;/);
+  assert.doesNotMatch(
+    component,
+    /\bm\.preview\b|manifest\.preview|showSeparatePreviewLink|alsoPreviewNote|alsoPreviewCta|previewCta|previewTag/,
+  );
 });
 
 test('the first-run copy does not use the "local server" implementation term', () => {

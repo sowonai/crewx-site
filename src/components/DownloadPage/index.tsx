@@ -62,10 +62,6 @@ const STRINGS: Record<Locale, Record<string, string>> = {
     winTitle: 'CrewX for Windows',
     winBody: 'One installer. No Terminal, no extra setup.',
     stableCta: 'Download for Windows',
-    previewCta: 'Download for Windows',
-    previewTag: 'Preview',
-    alsoPreviewNote: 'Want to try what’s next?',
-    alsoPreviewCta: 'Download the preview',
     notReadyTitle: 'The Windows installer is almost ready.',
     notReadyBody: 'Check GitHub Releases for the latest build.',
     versionLabel: 'Version',
@@ -103,10 +99,6 @@ const STRINGS: Record<Locale, Record<string, string>> = {
     winTitle: 'Windows용 CrewX',
     winBody: '설치 파일 하나면 끝나요. 터미널도, 추가 설정도 필요 없어요.',
     stableCta: 'Windows용 다운로드',
-    previewCta: 'Windows용 다운로드',
-    previewTag: '미리보기',
-    alsoPreviewNote: '다음 버전을 먼저 써보고 싶다면',
-    alsoPreviewCta: '미리보기 다운로드',
     notReadyTitle: 'Windows 설치 파일을 곧 공개해요.',
     notReadyBody: '최신 빌드는 GitHub Releases에서 확인하세요.',
     versionLabel: '버전',
@@ -169,9 +161,8 @@ function CopyCommand({label, copiedLabel}: {label: string; copiedLabel: string})
 export default function DownloadPage({locale}: {locale: Locale}): React.ReactElement {
   const t = STRINGS[locale];
   const m = manifest as Manifest;
-  const primary = m.stable ?? m.preview;
+  const primary = m.stable;
   const changelogHref = primary?.htmlUrl ?? RELEASES_URL;
-  const showSeparatePreviewLink = Boolean(m.stable && m.preview);
   const [platform, setPlatform] = useState<Platform>('other');
 
   useEffect(() => {
@@ -224,26 +215,17 @@ export default function DownloadPage({locale}: {locale: Locale}): React.ReactEle
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
                     </svg>
-                    {primary === m.stable ? t.stableCta : t.previewCta}
+                    {t.stableCta}
                   </a>
                   <div className="dl-meta">
                     <span>
                       {t.versionLabel} {primary.version}
                     </span>
                     <span>{formatSize(primary.windows.sizeBytes)}</span>
-                    {primary === m.preview && <span className="dl-tag">{t.previewTag}</span>}
                     <a href={changelogHref} target="_blank" rel="noopener noreferrer">
                       {t.changelogLink}
                     </a>
                   </div>
-                  {showSeparatePreviewLink && m.preview && (
-                    <p className="dl-note">
-                      {t.alsoPreviewNote}{' '}
-                      <a href={m.preview.windows.url}>
-                        {t.alsoPreviewCta} ({m.preview.version})
-                      </a>
-                    </p>
-                  )}
                 </>
               ) : (
                 <div className="dl-note">
