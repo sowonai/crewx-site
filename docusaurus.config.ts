@@ -108,6 +108,18 @@ const releaseRedirects = (() => {
   return Array.from(byFrom.values());
 })();
 
+/**
+ * Blog posts whose address changed: new path -> old path, both baseUrl-relative, so
+ * /ko/blog/<old> goes to /ko/blog/<new> in the ko build.
+ *
+ * Used through client-redirects' `createRedirects`, which only sees paths the build
+ * really has. An entry does nothing until the new address exists (a fixed `redirects`
+ * entry would fail the build), so it can be merged before the post is republished.
+ */
+const MOVED_BLOG_POSTS: Record<string, string> = {
+  '/blog/crewx-npm-malware-flag': '/blog/2026-12-11-post',
+};
+
 const config: Config = {
   title: 'SowonAI CrewX',
   tagline: 'Bring Your Own AI(BYOA) team in Slack/IDE with your existing subscriptions',
@@ -246,6 +258,7 @@ const config: Config = {
       '@docusaurus/plugin-client-redirects',
       {
         redirects: releaseRedirects,
+        createRedirects: (existingPath: string) => MOVED_BLOG_POSTS[existingPath],
       },
     ],
     // Click-to-zoom for pictures. Its selector and background live in themeConfig.zoom.
