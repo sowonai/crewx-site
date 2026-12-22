@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
 import HeroDemo from '@site/src/components/Landing/HeroDemo';
 import ExampleShowcase from '@site/src/components/Landing/ExampleShowcase';
@@ -11,12 +12,35 @@ import PricingSection from '@site/src/components/Landing/PricingSection';
 import FinalCta from '@site/src/components/Landing/FinalCta';
 import { TopNav, LandingFooter } from '@site/src/components/Landing/TopNav';
 import { useLandingCopy } from '@site/src/components/Landing/copy/useLandingCopy';
+import {
+  PLAY_STORY_EVENT,
+  STORY_VIDEOS,
+  STORY_VIDEO_META,
+} from '@site/src/components/StoryVideo';
 
 import '../css/landing-v03.css';
 
 export default function LandingPage(): React.ReactNode {
   const { locale, t } = useLandingCopy();
   const h = t.hero;
+  const { siteConfig } = useDocusaurusContext();
+  const storyVideo = STORY_VIDEOS[locale];
+  // Tells search engines this page hosts the intro video, so "CrewX" results can show both together.
+  const storyVideoJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: storyVideo.title,
+    description: STORY_VIDEO_META.description,
+    thumbnailUrl: [`${siteConfig.url}${storyVideo.poster}`],
+    uploadDate: STORY_VIDEO_META.uploadDate,
+    duration: STORY_VIDEO_META.duration,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${storyVideo.id}`,
+    publisher: {
+      '@type': 'Organization',
+      name: 'CrewX',
+      url: siteConfig.url,
+    },
+  };
 
   useEffect(() => {
     document.body.classList.add('landing-page-active');
@@ -82,6 +106,7 @@ export default function LandingPage(): React.ReactNode {
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet"
         />
+        <script type="application/ld+json">{JSON.stringify(storyVideoJsonLd)}</script>
       </Head>
 
       <div className={locale === 'ko' ? 'landing-page-wrapper landing-ko' : 'landing-page-wrapper'}>
@@ -130,6 +155,16 @@ export default function LandingPage(): React.ReactNode {
                 </Link>
                 <a className="btn btn-lg ghost" href="#apps">
                   {h.seeExamples}
+                </a>
+                <a
+                  className="btn btn-lg ghost watch-story"
+                  href="#story-video"
+                  onClick={() => window.dispatchEvent(new Event(PLAY_STORY_EVENT))}
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.5-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z" />
+                  </svg>
+                  {h.watchStory}
                 </a>
               </div>
               <div className="fine">

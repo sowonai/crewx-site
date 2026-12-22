@@ -84,6 +84,12 @@ const STRINGS: Record<Locale, Record<string, string>> = {
     copy: 'Copy',
     copied: 'Copied ✓',
     macAppSoon: 'Desktop apps for Mac and Linux are on the way.',
+    videoHeading: 'Came from the video? Get Travel Planner',
+    videoStep1: 'Open CrewX.',
+    videoStep2: 'In CrewX Market, search for “Travel Planner” and install the app.',
+    videoStep3: 'Open Travel Planner and try this with your own destination:',
+    videoPrompt: 'Plan a day in Seattle for three friends. Let’s have lunch at 11:30 and visit a local market afterward.',
+    videoWatch: 'Haven’t seen it yet? Watch “Meet CrewX — The Group Trip”',
     nextHeading: 'Then make your first app',
     nextBody: 'Connect your AI and describe something you already do — a trip, a shortlist, a weekly plan.',
     nextLink: 'See examples',
@@ -121,6 +127,12 @@ const STRINGS: Record<Locale, Record<string, string>> = {
     copy: '복사',
     copied: '복사됨 ✓',
     macAppSoon: 'Mac·Linux 데스크톱 앱도 준비 중이에요.',
+    videoHeading: '영상 보고 오셨나요? Travel Planner를 받아 보세요',
+    videoStep1: 'CrewX를 여세요.',
+    videoStep2: 'CrewX 마켓에서 “Travel Planner”를 검색해 설치하세요.',
+    videoStep3: 'Travel Planner를 열고, 가고 싶은 곳으로 바꿔서 이렇게 말해 보세요:',
+    videoPrompt: '친구 셋이 갈 부산 하루 일정을 짜 줘. 점심은 11시 30분에 먹고, 그다음엔 시장에 들르고 싶어.',
+    videoWatch: '아직 안 보셨나요? “Meet CrewX — The Group Trip” 보기',
     nextHeading: '이제 첫 앱을 만들어 보세요',
     nextBody: 'AI를 연결하고 평소에 하는 일을 말해 보세요. 여행 계획, 구매 후보 비교, 주간 계획처럼요.',
     nextLink: '예시 보기',
@@ -313,6 +325,20 @@ export default function DownloadPage({locale}: {locale: Locale}): React.ReactEle
               <p className="dl-note dl-soon">{t.macAppSoon}</p>
             </article>
           </div>
+
+          <section className="dl-video" id="travel-planner">
+            <h3>{t.videoHeading}</h3>
+            <ol>
+              <li>{t.videoStep1}</li>
+              <li>{t.videoStep2}</li>
+              <li>
+                {t.videoStep3} <q>{t.videoPrompt}</q>
+              </li>
+            </ol>
+            <p className="dl-video-watch">
+              <Link to="/#story-video">{t.videoWatch} →</Link>
+            </p>
+          </section>
 
           <div className="dl-after">
             <div>

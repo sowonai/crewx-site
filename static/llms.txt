@@ -17,6 +17,7 @@ CrewX is a multi-AI agent collaboration platform. You work in your app by hand o
 
 ## Use cases
 
+- [Meet CrewX — The Group Trip (video, 1:14)](https://www.youtube.com/watch?v=bZY4n1fqCuI): Intro video. A friend builds a trip-planning CrewX App with his AI, shares the app instead of the plan, and the next friend plans day two with their own AI. The app is Travel Planner in CrewX Market
 - [Traveling Ho Chi Minh City with CrewX AI Agents (feat. CrewX App)](https://www.crewx.dev/blog/ho-chi-minh-travel-with-crewx-agents): Travel planner, receipt-to-spreadsheet expense split, Zalo translation extension and a date-coaching app built as CrewX Apps on a Ho Chi Minh trip
 - [Multi-agent tax calculation](https://www.crewx.dev/blog/multi-agent-tax-calculation): A coordinator-worker pattern with three specialized agents for tax calculation accuracy
 - [Building a Multi-AI Development Team with CrewX](https://www.crewx.dev/blog/introduction-crewx): Virtual development teams, WBS-driven development pipelines and remote distributed agents

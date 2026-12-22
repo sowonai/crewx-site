@@ -55,6 +55,7 @@ export const ko: LandingCopy = {
     ledeSecond: '친구에게 앱을 나눠 주세요. 친구는 자기 AI로 써요.',
     download: 'CrewX 다운로드',
     seeExamples: '예시 보기',
+    watchStory: '소개 영상 보기',
     fine: ['무료', 'Windows, Mac, Linux', 'ChatGPT·Claude 요금제 그대로 사용', '내 파일은 내 컴퓨터에 있어요'],
   },
 
@@ -494,6 +495,9 @@ export const ko: LandingCopy = {
     laptopTag: '나의 한 주',
     f3Title: '친구의 한 주. 친구의 AI.',
     f3Body: '친구는 AI와 메뉴를 고르고, 곧바로 저녁을 만들어요.',
+    getTitle: '영상에 나온 앱 받기',
+    getDownload: 'CrewX 다운로드',
+    getMarket: 'CrewX 마켓에서 “Travel Planner”를 검색해 설치하세요.',
   },
 
   // ------------------------------------------------------- getting started
