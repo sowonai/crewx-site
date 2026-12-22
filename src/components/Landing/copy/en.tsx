@@ -53,6 +53,7 @@ export const en = {
     ledeSecond: 'Share it with a friend. They use it with their own AI.',
     download: 'Download CrewX',
     seeExamples: 'See examples',
+    watchStory: 'Watch the story',
     fine: ['Free', 'Windows, Mac & Linux', 'Works with your ChatGPT or Claude plan', 'Your files stay on your computer'],
   },
 
@@ -489,6 +490,10 @@ export const en = {
     laptopTag: 'My week',
     f3Title: 'Their week. Their AI.',
     f3Body: 'They choose the meals with their AI, then get on with making dinner.',
+    // Under the intro video: how to get the app shown in it. Same wording as the YouTube description.
+    getTitle: 'Get the app from the video',
+    getDownload: 'Download CrewX',
+    getMarket: 'In CrewX Market, search for “Travel Planner” and install the app.',
   },
 
   // ------------------------------------------------------- getting started

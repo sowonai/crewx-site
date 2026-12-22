@@ -1,4 +1,6 @@
 import React from 'react';
+import Link from '@docusaurus/Link';
+import StoryVideo from '@site/src/components/StoryVideo';
 import { useLandingCopy } from './copy/useLandingCopy';
 
 export default function StorySection(): React.ReactNode {
@@ -16,6 +18,16 @@ export default function StorySection(): React.ReactNode {
           <br />
           <span className="warm" style={{ color: 'var(--orange)' }}>{s.titleSecond}</span>
         </h2>
+        <StoryVideo id="story-video" />
+        <div className="story-get">
+          <b>{s.getTitle}</b>
+          <ol>
+            <li>
+              <Link to="/download">{s.getDownload} →</Link>
+            </li>
+            <li>{s.getMarket}</li>
+          </ol>
+        </div>
         <div className="frames">
           <figure className="frame">
             <div className="pic">

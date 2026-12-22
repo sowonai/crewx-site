@@ -37,6 +37,10 @@ CrewX's **Travel Planner** app puts a daily timeline, map, accommodation and res
 - **When plans changed on the spot:** When we ended up eating bánh mì instead of going to the phở shop (Phở Nam Chính) we had planned for breakfast, or when I visited a coworking space (The Hive) at lunchtime only to find no receptionist and switched to recording a demo video in my quiet accommodation, I simply told the chat what changed and the agent automatically rearranged that slot and the rest of the timetable. Merging the War Remnants Museum visit I missed on a weekday into Saturday's District 1 walking route took just one sentence as well.
 - **Checking on the street:** Instead of scrolling up through a long chat history, opening the app automatically scrolled to the current or next item on today's schedule, so I could check the Grab search term and notes right away while moving.
 
+This Travel Planner is also the app in CrewX's first intro video. To try it yourself, search for “Travel Planner” in CrewX Market.
+
+<StoryVideo />
+
 ---
 
 ## 2. Spreadsheet Expense Splitting: Settling a 6-Night, 7-Day Trip by Dropping 14 Payment Screenshots
