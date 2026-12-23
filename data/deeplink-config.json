@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-12-23T11:53:54.375Z",
+  "marketplaceUrl": "https://market.sowonai.com",
+  "routes": {
+    "received": {
+      "minimumWindowsVersion": null
+    },
+    "marketItem": {
+      "minimumWindowsVersion": null
+    }
+  },
+  "marketApps": {
+    "travel-map": {
+      "slug": "travel-map",
+      "name": "Travel Planner",
+      "author": "doha.park",
+      "description": {
+        "en": "Plan your itinerary, map, and packing list together with your AI.",
+        "ko": "여행 일정·지도·준비물을 AI와 함께 정리하는 App이에요."
+      },
+      "availability": {
+        "status": "available",
+        "reason": "verified",
+        "lastVerifiedAt": "2026-12-23T11:53:54.375Z",
+        "staleSince": null
+      }
+    }
+  }
+}
