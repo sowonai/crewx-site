@@ -187,6 +187,8 @@ test('release gating: unconfigured production build disables desktop launch and 
   const config = JSON.parse(read('data/deeplink-config.json'));
   const manifest = JSON.parse(read('data/download-manifest.json'));
 
+  validateDeepLinkConfig(config, manifest);
+  for (const route of Object.values(config.routes)) route.minimumWindowsVersion = null;
   const { receivedGate, marketGate } = validateDeepLinkConfig(config, manifest);
   assert.equal(receivedGate.released, false);
   assert.equal(receivedGate.minimumWindowsVersion, null);
@@ -411,26 +413,26 @@ test('marketplace availability check: accepts public active free App and rejects
       assert.equal(stale1h.reason, 'http_503');
       assert.equal(stale1h.staleSince, '2026-12-23T01:00:00.000Z');
 
-      // Timeout at +23h from staleSince (24h total from t0, 23h from outage start) still within 24h outage window
+      // Timeout 23.5h after verification still permits opening
       mode = 'timeout';
       const stale23h = await checkMarketAppAvailability({
         slug: 'travel-map',
         marketplaceUrl: baseUrl,
         previousAvailability: stale1h,
         timeoutMs: 80,
-        nowIso: '2026-12-24T00:30:00.000Z',
+        nowIso: '2026-12-23T23:30:00.000Z',
       });
       assert.equal(stale23h.status, 'stale');
       assert.equal(stale23h.reason, 'timeout');
       assert.equal(stale23h.staleSince, '2026-12-23T01:00:00.000Z');
 
-      // At >= 24h of continuous outage (01:00 next day), transitions to stale_expired and removes launch button
+      // At 24h since verification, transitions to stale_expired and removes launch button
       const expired24h = await checkMarketAppAvailability({
         slug: 'travel-map',
         marketplaceUrl: baseUrl,
         previousAvailability: stale23h,
         timeoutMs: 80,
-        nowIso: '2026-12-24T01:00:00.000Z',
+        nowIso: '2026-12-24T00:00:00.000Z',
       });
       assert.equal(expired24h.status, 'stale_expired');
 
@@ -441,10 +443,10 @@ test('marketplace availability check: accepts public active free App and rejects
           platform: 'windows',
           releaseGate: releasedGate,
           marketAvailability: stale23h,
-          nowMs: Date.parse('2026-12-24T00:30:00.000Z'),
+          nowMs: Date.parse('2026-12-23T23:30:00.000Z'),
         }).canLaunchDesktop,
         true,
-        'under 24h outage keeps launch button'
+        'under 24h since verification keeps launch button'
       );
       assert.equal(
         resolveDesktopLaunchDecision({
@@ -452,10 +454,10 @@ test('marketplace availability check: accepts public active free App and rejects
           platform: 'windows',
           releaseGate: releasedGate,
           marketAvailability: expired24h,
-          nowMs: Date.parse('2026-12-24T01:00:00.000Z'),
+          nowMs: Date.parse('2026-12-24T00:00:00.000Z'),
         }).canLaunchDesktop,
         false,
-        'at 24h outage launch button is removed'
+        'at 24h since verification launch button is removed'
       );
       // Even if a static build remained un-rebuilt with `stale` JSON, client-side clock check fails closed past 24h
       assert.equal(
@@ -532,22 +534,36 @@ test('EN and KO standalone page wrappers exist and use localized @docusaurus/Lin
   assert.match(componentSrc, /data-testid="minimum-version-note"/);
 });
 
+test('a stopped sync expires even a successful snapshot exactly 24h after verification', () => {
+  const manifest = JSON.parse(read('data/download-manifest.json'));
+  const verified = '2026-12-23T00:00:00Z';
+  const expiry = Date.parse(verified) + STALE_MAX_AGE_MS;
+  const canOpen = (nowMs, lastVerifiedAt = verified) => resolveDesktopLaunchDecision({
+    routeKind: 'market-item',
+    platform: 'windows',
+    releaseGate: {released: true, minimumWindowsVersion: manifest.stable.version},
+    marketAvailability: {status: 'available', lastVerifiedAt},
+    nowMs,
+  }).canLaunchDesktop;
+  assert.equal(canOpen(expiry - 1), true);
+  assert.equal(canOpen(expiry), false);
+  assert.equal(canOpen(expiry + 1), false);
+  assert.equal(canOpen(expiry, null), false);
+  assert.equal(canOpen(expiry, 'invalid'), false);
+  assert.equal(canOpen(expiry, new Date(expiry).toISOString()), true);
+});
+
 test('explicit release fixture matrix: Windows renders fixed crewx:// CTA + min version + localized update/download links; down/paid removes CTA', () => {
   const baseConfig = JSON.parse(read('data/deeplink-config.json'));
+  const manifest = JSON.parse(read('data/download-manifest.json'));
   const fixtureConfig = {
     ...baseConfig,
     routes: {
-      received: { minimumWindowsVersion: '0.9.2' },
-      marketItem: { minimumWindowsVersion: '0.9.2' },
+      received: { minimumWindowsVersion: manifest.stable.version },
+      marketItem: { minimumWindowsVersion: manifest.stable.version },
     },
   };
-
-  // Validate with explicit fixture flag passes, while production validation without flag rejects 0.9.2 (> 0.9.0)
-  const manifest = JSON.parse(read('data/download-manifest.json'));
-  assert.throws(() => validateDeepLinkConfig(fixtureConfig, manifest), DeepLinkConfigError);
-  const { receivedGate, marketGate } = validateDeepLinkConfig(fixtureConfig, manifest, {
-    allowUnreleasedFixture: true,
-  });
+  const { receivedGate, marketGate } = validateDeepLinkConfig(fixtureConfig, manifest);
   assert.equal(receivedGate.released, true);
   assert.equal(marketGate.released, true);
 
@@ -562,7 +578,7 @@ test('explicit release fixture matrix: Windows renders fixed crewx:// CTA + min 
   assert.deepEqual(winLaunch, {
     canLaunchDesktop: true,
     mode: 'windows_launch',
-    minimumWindowsVersion: '0.9.2',
+    minimumWindowsVersion: manifest.stable.version,
   });
 
   // Same fixture on Windows when item goes down (404) or switches to paid -> launch CTA removed
@@ -613,7 +629,7 @@ test('built static HTML (when build/ is present) renders plain instructions with
       file: 'build/ko/market/travel-map/index.html',
       title: 'Travel Planner',
       canonical: 'https://www.crewx.dev/ko/market/travel-map/',
-      stepText: '여행 일정·지도·준비물을 AI와 함께 정리하는 App이에요.',
+      stepText: '마켓에서 ‘Travel Planner’ 검색 결과를 열고 ‘설치’를 눌러요.',
     },
   ];
 
@@ -627,8 +643,7 @@ test('built static HTML (when build/ is present) renders plain instructions with
     );
     assert.ok(html.includes(target.stepText), `${target.file} must include plain fallback text "${target.stepText}"`);
     assert.doesNotMatch(html, /http-equiv="refresh"/i, `${target.file} must never auto-redirect`);
-    // Because JS-off / SSR defaults to 'other' AND minimumWindowsVersion is null until release,
-    // no crewx:// link appears in static SSR HTML.
+    assert.doesNotMatch(html, /을\(를\)|지금은 Windows에서만|currently available on Windows/);
     assert.doesNotMatch(html, /href="crewx:\/\//i, `${target.file} SSR HTML must not expose dead crewx:// anchor`);
   }
 });

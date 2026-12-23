@@ -317,14 +317,8 @@ export function transitionMarketAvailability({
     ? Date.parse(previousAvailability.staleSince)
     : Number.NaN;
 
-  // Stale window starts when the transient outage is first observed (or from lastVerifiedAt if older).
-  const anchorMs = !Number.isNaN(existingStaleMs)
-    ? existingStaleMs
-    : !Number.isNaN(lastVerifiedMs)
-      ? lastVerifiedMs
-      : Number.NaN;
-
-  if (wasUsable && !Number.isNaN(anchorMs) && nowMs - anchorMs < maxStaleMs) {
+  // A failed check never extends the last successful verification.
+  if (wasUsable && isFresh(lastVerifiedMs, nowMs, maxStaleMs)) {
     return {
       status: 'stale',
       reason: transientReason,
@@ -401,12 +395,17 @@ export async function checkMarketAppAvailability({
   });
 }
 
+function isFresh(verifiedMs, nowMs, maxAgeMs) {
+  const age = nowMs - verifiedMs;
+  return age >= 0 && age < maxAgeMs;
+}
+
 /**
  * Evaluates whether the desktop launch button (`crewx://...`) is allowed to render
  * on the client given platform, release gate, market availability, and freshness at view time.
  *
  * Also enforces a static-snapshot freshness ceiling: if a static build has not been
- * re-verified within `maxBuildSnapshotAgeMs` when already in `stale` state, fail closed.
+ * re-verified within `maxStaleMs`, even if sync stopped after success, fail closed.
  */
 export function resolveDesktopLaunchDecision({
   routeKind,
@@ -420,22 +419,13 @@ export function resolveDesktopLaunchDecision({
   if (routeKind === 'market-item') {
     const status = marketAvailability?.status;
     const usable = status === 'available' || status === 'stale';
-    if (!usable) {
+    const verifiedMs = Date.parse(marketAvailability?.lastVerifiedAt ?? '');
+    if (!usable || !isFresh(verifiedMs, nowMs, maxStaleMs)) {
       return {
         canLaunchDesktop: false,
         mode: 'market_unavailable',
         minimumWindowsVersion: releaseGate.minimumWindowsVersion,
       };
-    }
-    if (status === 'stale') {
-      const staleAnchor = Date.parse(marketAvailability.staleSince || marketAvailability.lastVerifiedAt || '');
-      if (Number.isNaN(staleAnchor) || nowMs - staleAnchor >= maxStaleMs) {
-        return {
-          canLaunchDesktop: false,
-          mode: 'market_unavailable',
-          minimumWindowsVersion: releaseGate.minimumWindowsVersion,
-        };
-      }
     }
   }
 

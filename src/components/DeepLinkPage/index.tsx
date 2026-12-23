@@ -5,6 +5,7 @@ import downloadManifest from '@site/data/download-manifest.json';
 import defaultDeepLinkConfig from '@site/data/deeplink-config.json';
 import {TopNav, LandingFooter} from '@site/src/components/Landing/TopNav';
 import {
+  STALE_MAX_AGE_MS,
   buildCanonicalPageUrl,
   buildFixedDesktopUri,
   detectViewerPlatform,
@@ -76,7 +77,7 @@ const COPY: Record<DeepLinkLocale, CopyStrings> = {
   en: {
     receivedTitle: 'Open received Apps',
     receivedWinLede: 'Open your received Apps list in CrewX on this Windows PC.',
-    receivedOtherLede: 'Opening directly from this page is currently available on Windows.',
+    receivedOtherLede: 'Follow these steps in CrewX.',
     receivedUnreleasedLede: 'Follow the steps below to open your received Apps in CrewX.',
     receivedPhoneTitle: 'Open this in CrewX on your computer',
     receivedOpenCta: 'Open in CrewX on this PC',
@@ -86,7 +87,7 @@ const COPY: Record<DeepLinkLocale, CopyStrings> = {
     receivedPhoneHint: 'Received Apps open on your computer and do not appear on your phone.',
     marketBy: (author) => `Free · By ${author}`,
     marketOpenCta: 'View in CrewX',
-    marketOtherLede: 'Opening directly from this page is currently available on Windows.',
+    marketOtherLede: 'Follow these steps in CrewX.',
     marketUnreleasedLede: 'Follow the steps below to view and install this App in CrewX.',
     marketStep1: 'Open CrewX on your computer.',
     marketStep2: (appName) => `In Market, open “${appName}” and press Install.`,
@@ -109,7 +110,7 @@ const COPY: Record<DeepLinkLocale, CopyStrings> = {
   ko: {
     receivedTitle: '공유받은 App 열기',
     receivedWinLede: '이 컴퓨터의 CrewX에서 공유받은 App 목록을 열어요.',
-    receivedOtherLede: '이 페이지에서 바로 여는 건 지금은 Windows에서만 돼요.',
+    receivedOtherLede: 'CrewX에서 직접 여는 방법을 안내할게요.',
     receivedUnreleasedLede: '아래 순서대로 CrewX에서 공유받은 App을 열 수 있어요.',
     receivedPhoneTitle: '컴퓨터의 CrewX에서 열 수 있어요',
     receivedOpenCta: '이 컴퓨터의 CrewX에서 열기',
@@ -119,10 +120,10 @@ const COPY: Record<DeepLinkLocale, CopyStrings> = {
     receivedPhoneHint: '컴퓨터의 CrewX에서 열리고 폰에는 나타나지 않아요.',
     marketBy: (author) => `무료 · 만든 사람 ${author}`,
     marketOpenCta: 'CrewX에서 보기',
-    marketOtherLede: '이 페이지에서 바로 여는 건 지금은 Windows에서만 돼요.',
+    marketOtherLede: 'CrewX에서 직접 여는 방법을 안내할게요.',
     marketUnreleasedLede: '아래 순서대로 CrewX 마켓에서 이 App을 보고 설치할 수 있어요.',
     marketStep1: '이 컴퓨터에서 CrewX를 열어요.',
-    marketStep2: (appName) => `마켓에서 ‘${appName}’을(를) 찾아 ‘설치’를 눌러요.`,
+    marketStep2: (appName) => `마켓에서 ‘${appName}’ 검색 결과를 열고 ‘설치’를 눌러요.`,
     marketPhoneIntro: '컴퓨터의 CrewX에 설치하는 App이에요. Windows 컴퓨터에서 이 주소를 열어 주세요.',
     marketPhoneHint: '컴퓨터에 설치되고 폰에는 나타나지 않아요.',
     marketUnavailableNote: '지금은 이 페이지에서 바로 열 수 없는 App이에요.',
@@ -150,7 +151,7 @@ export function resolvePageMeta(
   if (variant.kind === 'received') {
     return {
       title: c.receivedTitle,
-      description: c.receivedWinLede,
+      description: c.receivedUnreleasedLede,
       canonicalUrl: buildCanonicalPageUrl({locale, pagePath: 'open/received'}),
       appEntry: null,
     };
@@ -200,12 +201,34 @@ export default function DeepLinkPage({locale, variant, fixture}: DeepLinkPagePro
     return () => document.body.classList.remove('landing-page-active');
   }, [fixture?.platform]);
 
+  // Hydrate with the same snapshot as SSR, then expire even an already-open tab.
+  const [viewTime, setViewTime] = useState(() => Date.parse(config.checkedAt));
+  const expiresAt = Date.parse(appEntry?.availability.lastVerifiedAt ?? '') + STALE_MAX_AGE_MS;
+  useEffect(() => {
+    if (!Number.isFinite(expiresAt) || fixture?.nowMs !== undefined) return;
+    let timer: number;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      const now = Date.now();
+      setViewTime(now);
+      if (expiresAt > now) timer = window.setTimeout(refresh, Math.min(expiresAt - now, STALE_MAX_AGE_MS));
+    };
+    refresh();
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pageshow', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [expiresAt, fixture?.nowMs]);
+
   const decision = resolveDesktopLaunchDecision({
     routeKind: variant.kind,
     platform,
     releaseGate,
     marketAvailability: appEntry?.availability ?? null,
-    nowMs: fixture?.nowMs,
+    nowMs: fixture?.nowMs ?? viewTime,
   });
 
   // Fixed URI built strictly from the static page variant — ignores runtime URL parameters.
@@ -218,6 +241,12 @@ export default function DeepLinkPage({locale, variant, fixture}: DeepLinkPagePro
 
   const onExplicitLaunchClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     // Only triggered on explicit user click; never fired on page load.
+    const now = fixture?.nowMs ?? Date.now();
+    if (appEntry && now >= expiresAt) {
+      e.preventDefault();
+      setViewTime(now);
+      return;
+    }
     setClickedOnce(true);
     if (fixture?.disableExternalLaunch) {
       e.preventDefault();
@@ -260,7 +289,9 @@ export default function DeepLinkPage({locale, variant, fixture}: DeepLinkPagePro
 
   let subheading: string | null = description;
   if (!isMarket) {
-    if (decision.mode === 'phone_copy') {
+    if (decision.mode === 'windows_launch') {
+      subheading = copy.receivedWinLede;
+    } else if (decision.mode === 'phone_copy') {
       subheading = null;
     } else if (decision.mode === 'other_desktop_instructions') {
       subheading = copy.receivedOtherLede;
@@ -345,7 +376,7 @@ export default function DeepLinkPage({locale, variant, fixture}: DeepLinkPagePro
                 <div className="dlk-card-foot">
                   <p className="dlk-quiet">
                     {copy.noAppYet}{' '}
-                    <Link to={downloadRoute}>{copy.downloadLinkLabel}</Link>
+                    <Link to={downloadRoute} target="_blank" rel="noopener noreferrer">{copy.downloadLinkLabel}</Link>
                   </p>
                 </div>
               </>
