@@ -153,3 +153,9 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 ## 📧 Contact
 
 For questions or support, please visit the [CrewX repository](https://github.com/sowonlabs/crewx) or open an issue.
+
+### Desktop links release checklist
+
+- Keep both `minimumWindowsVersion` values in `data/deeplink-config.json` null until the corresponding Windows installer ships and passes a real-device check. Enable received Apps first, then Market after confirming Marketplace M1–M3 in production. Set each route to its first verified supporting stable version, no higher than `data/download-manifest.json` stable. A preview fixture never establishes support.
+- Before publishing Market, schedule `node scripts/sync-deeplink-market.mjs` hourly. Rebuild and publish the refreshed snapshot **even when status stays available**. Monitor the deployed `lastVerifiedAt` and alert on missed hourly updates. Publish removals immediately (within two hours of delisting). Only a successful eligible check renews the timestamp. Timeouts and 5xx never renew it. After 24 hours without verification the browser hides Market launch and retry using the device clock. Reload after a fresh deployment.
+- Run `npm run typecheck`, `npm run build` and `node --test scripts/verify-deeplink-pages.mjs`. Check EN and KO on Windows (fixed link, minimum, download in a new tab, explicit retry), phone (canonical copy), and Mac (manual instructions). Revert the affected minimum to null and rebuild to disable launch.
